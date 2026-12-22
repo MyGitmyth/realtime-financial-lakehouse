@@ -1,5 +1,7 @@
 # Financial Event Lakehouse — Local Micro-Batch Prototype
 
+**[Try the hosted interactive demo](https://mygitmyth.github.io/MyGitmyth/demos/lakehouse/)** — no installation or API key. Hosted mode runs deterministic Python in the browser; optional server-side integrations require the local setup described below.
+
 ![CI](https://github.com/MyGitmyth/realtime-financial-lakehouse/actions/workflows/ci.yml/badge.svg)
 
 An event-driven financial data engineering demo using a local SQLite implementation of bronze/silver/gold layers. It emphasizes reproducible ingestion, idempotency, late-arriving events, data quality, integer money, incremental aggregate refresh and reconciliation.
@@ -86,3 +88,5 @@ docker rm -f portfolio-kafka
 The executable integration produces 100 synthetic events through a real Kafka broker in several batches (including 10 late arrivals, 100 replays, and 2 invalid/conflicting records). It commits consumer offsets only after the SQLite ingestion transaction commits, so a crash before offset commit triggers a safe replay. Spark independently computes Gold totals and counts from a consistent Silver snapshot using a local two-thread Spark session; it fails on any mismatch. The CI integration job starts a real Kafka container, installs Spark, exercises the transport and reconciliation, and uploads its JSON report.
 
 This is **at-least-once Kafka transport with idempotent domain writes**, not a distributed exactly-once guarantee or a Spark Structured Streaming cluster. SQLite remains the local medallion prototype's storage boundary. The bounded integration uses a single-partition synthetic topic; use a fresh demo database each time. Java 17 is required for the tested Spark setup.
+
+**Verified integration:** The Kafka/Spark CI job completed successfully: 202 deliveries, 100 accepted unique events, 100 duplicates, 10 late records, 2 quarantined records, one conflict and independent Spark reconciliation. These are synthetic test-run assertions, not throughput claims. [GitHub Actions evidence](https://github.com/MyGitmyth/realtime-financial-lakehouse/actions/runs/51089140661).
