@@ -1,0 +1,30 @@
+{
+  "first_batch": {
+    "accepted": 1900,
+    "duplicates": 0,
+    "quarantined": 0,
+    "conflicts": 0,
+    "late": 0,
+    "recomputed_partitions": 320
+  },
+  "late_batch": {
+    "accepted": 100,
+    "duplicates": 0,
+    "quarantined": 0,
+    "conflicts": 0,
+    "late": 100,
+    "recomputed_partitions": 20
+  },
+  "replay": {
+    "accepted": 0,
+    "duplicates": 2000,
+    "quarantined": 0,
+    "conflicts": 0,
+    "late": 0,
+    "recomputed_partitions": 0
+  },
+  "accepted_events": 2000,
+  "reconciled": true,
+  "net_cents": 56057000,
+  "elapsed_seconds": 0.1133
+}
