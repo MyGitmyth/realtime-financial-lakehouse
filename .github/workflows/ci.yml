@@ -30,3 +30,32 @@ jobs:
         with:
           name: browser-demo
           path: demo.png
+  kafka-spark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pip install ".[stream]"
+      - run: |
+          docker run -d --name portfolio-kafka -p 127.0.0.1:9092:9092 apache/kafka:3.9.1
+          for i in $(seq 1 45); do
+            if docker exec portfolio-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list; then exit 0; fi
+            sleep 2
+          done
+          docker logs portfolio-kafka
+          exit 1
+      - run: SPARK_LOCAL_IP=127.0.0.1 python -m financial_lakehouse.streaming --db /tmp/broker-demo.sqlite | tee streaming-report.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kafka-spark-report
+          path: streaming-report.json
+      - if: always()
+        run: docker rm -f portfolio-kafka || true

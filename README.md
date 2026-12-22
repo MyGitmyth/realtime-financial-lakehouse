@@ -73,3 +73,16 @@ The included scenario ingests 1,900 events, accepts 100 late events, replays all
 ## Limitations
 
 This is a **local micro-batch simulation**, not deployed Kafka, Spark, Airflow or a distributed lakehouse. Accepted raw events are retained in bronze; invalid/conflicting records are in quarantine. No concurrent stream ingestion, durable broker, external warehouse, regulatory controls, multi-currency accounting, or distributed exactly-once guarantee is claimed. See [design notes](docs/design.md).
+
+## Kafka transport and Spark reconciliation (optional)
+
+```bash
+docker run -d --name portfolio-kafka -p 127.0.0.1:9092:9092 apache/kafka:3.9.1
+pip install -e '.[stream]'
+SPARK_LOCAL_IP=127.0.0.1 python -m financial_lakehouse.streaming --db .cache/fresh-kafka-demo.sqlite
+docker rm -f portfolio-kafka
+```
+
+The executable integration produces 100 synthetic events through a real Kafka broker in several batches (including 10 late arrivals, 100 replays, and 2 invalid/conflicting records). It commits consumer offsets only after the SQLite ingestion transaction commits, so a crash before offset commit triggers a safe replay. Spark independently computes Gold totals and counts from a consistent Silver snapshot using a local two-thread Spark session; it fails on any mismatch. The CI integration job starts a real Kafka container, installs Spark, exercises the transport and reconciliation, and uploads its JSON report.
+
+This is **at-least-once Kafka transport with idempotent domain writes**, not a distributed exactly-once guarantee or a Spark Structured Streaming cluster. SQLite remains the local medallion prototype's storage boundary. The bounded integration uses a single-partition synthetic topic; use a fresh demo database each time. Java 17 is required for the tested Spark setup.
