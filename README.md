@@ -14,6 +14,12 @@ flowchart LR
   G --> R[Reconcile counts and net cents]
 ```
 
+## Demo screenshot
+
+Captured from the actual running application by the GitHub Actions browser smoke test using synthetic data.
+
+![Completed interactive demo](docs/demo.png)
+
 ## Interactive browser demo (v0.2)
 
 ```bash
